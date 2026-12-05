@@ -9,7 +9,8 @@ The goal is practical: tokens you can copy, algorithms you can port, dimensions 
 ## Contents
 
 - [What's inside](#whats-inside)
-- [How to use it](#how-to-use-it)
+- [Usage](#usage)
+- [Implementation guide](#implementation-guide)
 - [M3 Expressive at a glance](#m3-expressive-at-a-glance)
 - [Accuracy](#accuracy)
 - [Official resources](#official-resources)
@@ -39,7 +40,48 @@ The goal is practical: tokens you can copy, algorithms you can port, dimensions 
 
 Everything is in `dp` (1 dp = 1 CSS px on the web). Values marked **(≈)** are approximate or have shifted between spec revisions.
 
-## How to use it
+## Usage
+
+`DESIGN.md` is a single file with no dependencies. The fastest way to use it is to put it in the project you want to redesign and let a coding agent work from it.
+
+1. **Download or clone it.**
+
+   [Download DESIGN.md](https://raw.githubusercontent.com/mrkprdo/google-m3-designmd/dev/DESIGN.md) (right-click → **Save link as…**), or:
+
+   ```sh
+   git clone https://github.com/mrkprdo/google-m3-designmd.git
+   cp google-m3-designmd/DESIGN.md /path/to/your-project/
+   ```
+
+   PowerShell:
+
+   ```powershell
+   git clone https://github.com/mrkprdo/google-m3-designmd.git
+   Copy-Item google-m3-designmd\DESIGN.md C:\path\to\your-project\
+   ```
+
+2. **Copy it to the root of your project**, next to your source and package manifest, so agents and tools find it without extra configuration.
+
+3. **Run your agent against it.** Open the project in Claude Code, Cursor, Codex, OpenCode, or any other coding agent and give it a scoped task. For example:
+
+   ```text
+   Read DESIGN.md at the project root. Treat it as the design source of truth and
+   bring the existing UI in line with it. Start with the token pipeline (§2–§8),
+   then update components (§12) to use only system and component tokens. Verify
+   the result against the quality gates in §15. Do not hard-code colors, radii,
+   or durations.
+   ```
+
+4. **Make it stick (optional).** If your agent reads project instructions, reference the spec there so every session follows it. Add a line to `AGENTS.md`, `CLAUDE.md`, or `.cursor/rules`:
+
+   ```text
+   Follow DESIGN.md for all color, typography, shape, motion, component, and
+   accessibility decisions.
+   ```
+
+Review the agent's diff before merging: a spec-compliant refactor should touch tokens first, then components, and leave no literal design values behind.
+
+## Implementation guide
 
 1. **Start with the token pipeline.** Read §2, then §3–§8. Generate one source of truth and emit CSS variables, Compose, Swift, or Dart from it. Components should never hold literal colors, radii, or durations.
 2. **Port, don't rewrite, the color math.** Use [`material-color-utilities`](https://github.com/material-foundation/material-color-utilities) for HCT, quantization, scoring, and schemes.
